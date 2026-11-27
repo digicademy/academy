@@ -131,3 +131,19 @@ Found while upgrading the PKF portal (kleinefaecher.de), where about 19,800 of t
 ### Verification
 
 `php -l` clean; PHPStan level 5 reports no error in the wizard, before and after. Against the PKF development database (fresh import from 12.4 production), the parent tables found from the TCA are the eight academy tables plus the two dmdb tables. The rows they cover are 21,122 of 21,126: 3 persons, 1,312 projects, 7,084 positions, 12,723 professorships, deleted rows included. The other 4 have no `tablename`. The wizard itself has not been run yet.
+
+## 2026-11-27 — `MergeVariableViewHelper`: merged variable no longer replaced with `null`
+
+Found by PHPStan while upgrading the PKF portal. `MergeVariableViewHelper` (used three times in `Partials/Persons/DisplayUnitsAndProjects.html`, rendered by the default `Persons/List.html`) assigned the result of `ArrayUtility::mergeRecursiveWithOverrule()` to the merged variable. That method merges into its first argument by reference and returns nothing, so the variable was replaced with `null` whenever the ViewHelper merged anything. With `removeEmptyElements`, the following `array_filter()` or `array_diff()` threw a `TypeError` on PHP 8. The code has been like this since 2021.
+
+### Changes made
+
+- The first array is copied into the merged variable, and `mergeRecursiveWithOverrule()` merges the second array into it by reference.
+
+### Required changes in consuming projects
+
+None. Projects that render the default persons list now get the merged arguments (e.g. `multipleRelations = 1`) the partial intends, instead of an empty variable or an exception.
+
+### Verification
+
+`php -l` clean; PHPStan level 0 no longer reports the file. The old and the new code were run against TYPO3 13.4's `ArrayUtility` with the partial's arguments: the old code returned `null` without `removeEmptyElements` and threw a `TypeError` with it, the new code returns the merged array in all three combinations of `removeEmptyElements` and `keepZeros`.

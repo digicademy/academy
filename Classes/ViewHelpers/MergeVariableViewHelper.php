@@ -89,8 +89,10 @@ class MergeVariableViewHelper extends AbstractViewHelper
         if ($this->templateVariableContainer->exists($key) && count($array2) > 0) {
             // first remove the identified variable from the current container
             $this->templateVariableContainer->remove($key);
-            // melt both arrays
-            $melt = ArrayUtility::mergeRecursiveWithOverrule($array1[$key], $array2);
+            // melt both arrays; mergeRecursiveWithOverrule() merges into its first argument
+            // by reference and returns nothing
+            $melt = $array1[$key];
+            ArrayUtility::mergeRecursiveWithOverrule($melt, $array2);
             // possibly remove zeros, NULL and empty values
             if ($removeEmptyElements === true && $keepZeros === true) {
                 $melt = array_diff($melt, array(''));
