@@ -70,12 +70,12 @@ class NewsRepository extends CommonRepository
         foreach ($entitySpecificFields as $field) {
             $innerConstraints[] = $query->like($field, '%' . $arguments['query'] . '%');
         }
-        $outerConstraints[] = $query->logicalOr(...array_values($innerConstraints));
+        $outerConstraints[] = $query->logicalOr(...$innerConstraints);
 
         $outerConstraints[] = $query->equals('type', '0');
 
         $query->matching(
-            $query->logicalAnd(...array_values($outerConstraints))
+            $query->logicalAnd(...$outerConstraints)
         );
 
         $query->setLimit((int)$arguments['limit']);

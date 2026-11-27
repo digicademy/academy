@@ -64,7 +64,7 @@ class CommonRepository extends Repository
         }
 
         $query->matching(
-            $query->logicalOr(...array_values($constraints))
+            $query->logicalOr(...$constraints)
         );
 
         $result = $query->execute();
@@ -95,7 +95,7 @@ class CommonRepository extends Repository
 
         // @TODO: implement OR mode as well
         $query->matching(
-            $query->logicalAnd(...array_values($constraints))
+            $query->logicalAnd(...$constraints)
         );
 
         $result = $query->execute();
@@ -120,7 +120,7 @@ class CommonRepository extends Repository
         $constraints[] = $query->equals('relations.role', $role);
 
         $query->matching(
-            $query->logicalAnd(...array_values($constraints))
+            $query->logicalAnd(...$constraints)
         );
 
         $result = $query->execute();
@@ -155,7 +155,7 @@ class CommonRepository extends Repository
             }
             // for multiple selected categories: AND
             (count($innerConstraints) > 1) ?
-                $outerConstraints[] = $query->logicalAnd(...array_values($innerConstraints))
+                $outerConstraints[] = $query->logicalAnd(...$innerConstraints)
                 : $outerConstraints[] = $innerConstraints[0];
         }
 
@@ -168,7 +168,7 @@ class CommonRepository extends Repository
             }
             // for multiple selected entities: OR
             (count($innerConstraints) > 1) ?
-                $outerConstraints[] = $query->logicalOr(...array_values($innerConstraints))
+                $outerConstraints[] = $query->logicalOr(...$innerConstraints)
                 : $outerConstraints[] = $innerConstraints[0];
         }
 
@@ -189,7 +189,7 @@ class CommonRepository extends Repository
             }
             // for multiple selected roles: AND
             (count($innerConstraints) > 1) ?
-                $outerConstraints[] = $query->logicalAnd(...array_values($innerConstraints))
+                $outerConstraints[] = $query->logicalAnd(...$innerConstraints)
                 : $outerConstraints[] = $innerConstraints[0];
         }
 
@@ -204,7 +204,7 @@ class CommonRepository extends Repository
                 foreach ($entitySpecificFields as $field) {
                     $innerConstraints[] = $query->like($field, '%' . $searchQuery . '%');
                 }
-                $outerConstraints[] = $query->logicalOr(...array_values($innerConstraints));
+                $outerConstraints[] = $query->logicalOr(...$innerConstraints);
             }
         }
 
@@ -284,7 +284,7 @@ class CommonRepository extends Repository
         // Only apply matching constraints if we have any
         if (count($outerConstraints) > 0) {
             $query->matching(
-                $query->logicalAnd(...array_values($outerConstraints))
+                $query->logicalAnd(...$outerConstraints)
             );
         }
 
@@ -317,10 +317,10 @@ class CommonRepository extends Repository
         foreach ($entitySpecificFields as $field) {
             $innerConstraints[] = $query->like($field, '%' . $arguments['query'] . '%');
         }
-        $outerConstraints[] = $query->logicalOr(...array_values($innerConstraints));
+        $outerConstraints[] = $query->logicalOr(...$innerConstraints);
 
         $query->matching(
-            $query->logicalAnd(...array_values($outerConstraints))
+            $query->logicalAnd(...$outerConstraints)
         );
 
         $query->setLimit((int)$arguments['limit']);

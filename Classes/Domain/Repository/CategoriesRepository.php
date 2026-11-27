@@ -37,6 +37,8 @@ use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
  * to a specified level in the tree.
  *
  * @author Torsten Schrade <torsten.schrade@adwmainz.de>
+ *
+ * @extends \TYPO3\CMS\Extbase\Persistence\Repository<\Digicademy\Academy\Domain\Model\Categories>
  */
 
 class CategoriesRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
@@ -97,17 +99,15 @@ class CategoriesRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
             $constraints[] = $query->equals('parent', $categoryUid);
 
             $query->matching(
-                $query->logicalAnd(...array_values($constraints))
+                $query->logicalAnd(...$constraints)
             );
 
             $queryResult = $query->execute();
 
-            if ($queryResult) {
-                foreach ($queryResult as $category) {
-                    $categoryUid = $category->getUid();
-                    $this->childCategoryUids[$currentLevel][] = $categoryUid;
-                    self::collectChildren($categoryUid, $maxLevels, $currentLevel + 1);
-                }
+            foreach ($queryResult as $category) {
+                $categoryUid = $category->getUid();
+                $this->childCategoryUids[$currentLevel][] = $categoryUid;
+                self::collectChildren($categoryUid, $maxLevels, $currentLevel + 1);
             }
         }
 

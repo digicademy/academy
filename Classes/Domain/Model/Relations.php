@@ -158,6 +158,7 @@ class Relations extends AbstractEntity
      * Related medium
      *
      * @var Media $medium
+     * @phpstan-var Media|LazyLoadingProxy|null $medium (Extbase reads only the @var above)
      */
     #[Lazy]
     protected $medium;

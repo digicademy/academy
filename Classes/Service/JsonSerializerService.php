@@ -128,7 +128,7 @@ class JsonSerializerService
                 $parent = $category->getParent();
                 $categoriesArray[] = [
                     'uid' => $category->getUid(),
-                    'title' => $category->getTitle() ?? '',
+                    'title' => $category->getTitle(),
                     'parentUid' => $parent ? $parent->getUid() : null,
                 ];
             }
@@ -137,7 +137,7 @@ class JsonSerializerService
                 $parent = $category->getParentcategory();
                 $categoriesArray[] = [
                     'uid' => $category->getUid(),
-                    'title' => $category->getTitle() ?? '',
+                    'title' => $category->getTitle(),
                     'parentUid' => $parent ? $parent->getUid() : null,
                 ];
             }

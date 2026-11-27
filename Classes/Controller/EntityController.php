@@ -26,6 +26,7 @@
 
 namespace Digicademy\Academy\Controller;
 
+use Digicademy\Academy\Domain\Repository\CommonRepository;
 use Digicademy\Academy\Service\FacetService;
 use Digicademy\Academy\Service\FilterService;
 use Digicademy\Academy\Service\PaginationService;
@@ -86,7 +87,10 @@ class EntityController extends ActionController
     }
 
     /**
-     * @return void
+     * Returns the repository of the entity this controller handles. Every concrete
+     * controller overrides this; the base class has no repository of its own.
+     *
+     * @return CommonRepository
      */
     protected function getRepository()
     {}
@@ -158,7 +162,8 @@ class EntityController extends ActionController
         $this->view->assign('filters', $filters);
 
         /** @var ContentObjectRenderer $contentObject */
-        $plugin = $this->request->getAttribute('currentContentObject')->data;
+        $contentObject = $this->request->getAttribute('currentContentObject');
+        $plugin = $contentObject->data;
         $this->view->assign('plugin', $plugin);
 
         $facets = [];
@@ -305,7 +310,8 @@ class EntityController extends ActionController
         $this->view->assign('settings', $settings);
 
         /** @var ContentObjectRenderer $contentObject */
-        $plugin = $this->request->getAttribute('currentContentObject')->data;
+        $contentObject = $this->request->getAttribute('currentContentObject');
+        $plugin = $contentObject->data;
         $this->view->assign('plugin', $plugin);
 
         $entityClass = GeneralUtility::trimExplode('\\', get_class($entity));

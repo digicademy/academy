@@ -205,6 +205,8 @@ class ApiMiddleware implements MiddlewareInterface
             'publications' => PublicationsRepository::class,
             'services' => ServicesRepository::class,
             'units' => UnitsRepository::class,
+            // not reached: process() only accepts the entity types listed above
+            default => throw new \UnexpectedValueException('Unknown entity type "' . $entityType . '"', 1795808676),
         };
 
         return GeneralUtility::makeInstance($repositoryClass);
@@ -306,6 +308,8 @@ class ApiMiddleware implements MiddlewareInterface
             'units' => ['sorting', 'title', 'persistentIdentifier'],
             'news' => ['datetime', 'title'],
             'events' => ['datetime', 'title'],
+            // not reached: process() only accepts the entity types listed above
+            default => throw new \UnexpectedValueException('Unknown entity type "' . $entityType . '"', 1795808677),
         };
     }
 

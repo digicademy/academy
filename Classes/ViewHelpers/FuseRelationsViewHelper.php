@@ -61,7 +61,7 @@ class FuseRelationsViewHelper extends AbstractViewHelper
 
     /**
      * @return array
-     * @throws
+     * @throws Exception
      */
     public function render(): array
     {
@@ -114,7 +114,6 @@ class FuseRelationsViewHelper extends AbstractViewHelper
 
                     default:
                         throw new Exception('Invalid value for type.', 1380654017);
-                        break;
                 }
             }
 

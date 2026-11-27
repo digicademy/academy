@@ -145,8 +145,7 @@ class FacetService
 
         $facetTree = $this->sortIntoFacetTree(
             $this->mapFacets($facetList),
-            $facetGroups,
-            []
+            $facetGroups
         );
 
         return $facetTree;
@@ -188,7 +187,6 @@ class FacetService
      *
      * @param array $facetList
      * @param array $facetGroups
-     * @param array $selectedFacets
      *
      * @return array
      */
@@ -274,8 +272,8 @@ class FacetService
             : $mappedFacet->setCount(0);
 
             (is_array($row) && array_key_exists($keys[0], $row))
-            ? $mappedFacet->setSelected($row[$keys[3]])
-            : $mappedFacet->setSelected(0);
+            ? $mappedFacet->setSelected((bool)$row[$keys[3]])
+            : $mappedFacet->setSelected(false);
 
             $mappedFacets[] = $mappedFacet;
         }

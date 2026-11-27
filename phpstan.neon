@@ -1,0 +1,11 @@
+parameters:
+	level: 5
+	paths:
+		- Classes
+	ignoreErrors:
+		# EntityController::getRepository() is deliberately empty: every concrete controller
+		# (also in other applications' extensions) overrides it with its own repository.
+		-
+			message: '#^Method Digicademy\\Academy\\Controller\\EntityController::getRepository\(\) should return Digicademy\\Academy\\Domain\\Repository\\CommonRepository but return statement is missing\.$#'
+			path: Classes/Controller/EntityController.php
+			count: 1

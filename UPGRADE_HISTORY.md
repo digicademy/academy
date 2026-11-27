@@ -147,3 +147,25 @@ None. Projects that render the default persons list now get the merged arguments
 ### Verification
 
 `php -l` clean; PHPStan level 0 no longer reports the file. The old and the new code were run against TYPO3 13.4's `ArrayUtility` with the partial's arguments: the old code returned `null` without `removeEmptyElements` and threw a `TypeError` with it, the new code returns the merged array in all three combinations of `removeEmptyElements` and `keepZeros`.
+
+## 2026-11-27 — PHPStan configuration and type annotations
+
+EXT:academy now has its own `phpstan.neon` (level 5, `Classes`), as the other CRIS extensions do, and analyses without errors except for one real issue listed below.
+
+### Changes made
+
+- Type annotations: generics for the repositories (`Repository<…>`), corrected `@return`/`@var`/`@throws` docblocks, and `@phpstan-var` where PHPStan needs a wider type than the `@var` Extbase maps (`Relations::$medium`). No `@var` of a mapped property changed.
+- `EntityController::getRepository()` is documented as returning `CommonRepository`; the method stays empty, because every concrete controller overrides it. The resulting "return statement is missing" is the only `ignoreErrors` entry, with a comment.
+- No behaviour changes, only removals of code that could not run or had no effect: `...array_values($x)` became `...$x` for constraint lists that are only appended to; the always-true `if` around the result loop in `CategoriesRepository::findAllChildren()`; `?? ''` after `getTitle()` (native `string`); the extra argument to `FacetService::sortIntoFacetTree()`; a `break` after `throw`. `FacetService` casts the selected flag to `bool` explicitly, as PHP did implicitly. Both `match` expressions in `ApiMiddleware` got a `default` arm that throws; it cannot be reached, because the URL pattern only lets the listed entity types through.
+
+### Required changes in consuming projects
+
+None.
+
+### Known issue, not changed
+
+`CategoriesRepository::findAllChildren()` returns `$this->childCategoryUids[$level]`, which does not exist when there are no child categories on that level. PHP then returns `null` despite the native `array` return type, which ends in a `TypeError`. A fix (`?? []`) changes the behaviour from an exception to an empty array, so it is left for a separate decision.
+
+### Verification
+
+PHPStan level 5: 37 errors before, 1 after (the known issue). `php -l` clean, extension scanner unchanged. In the PKF portal, 59 frontend pages and 6 GraphQL queries render identically before and after.
