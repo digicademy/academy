@@ -48,6 +48,11 @@ class CategoriesRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
         'title' => QueryInterface::ORDER_ASCENDING
     );
 
+    /**
+     * Uids of the child categories found by collectChildren(), by level (1 = direct children)
+     *
+     * @var array<int, list<int>>
+     */
     protected array $childCategoryUids = [];
 
     /**
@@ -68,8 +73,8 @@ class CategoriesRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
         $this->collectChildren($categoryUid, $maxLevels);
 
         if ($getChildrenOnLevel > 0 && $getChildrenOnLevel <= $maxLevels) {
-            // extract specific level
-            $result = $this->childCategoryUids[$getChildrenOnLevel];
+            // extract specific level; a level without categories has no entry
+            $result = $this->childCategoryUids[$getChildrenOnLevel] ?? [];
         } else {
             // return all levels as two-dimensional array (slice of level dimension)
             $result = array_merge(...$this->childCategoryUids);
@@ -84,6 +89,7 @@ class CategoriesRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
      * @param integer $currentLevel
      *
      * @return boolean
+     * @phpstan-impure Fills $this->childCategoryUids
      */
      protected function collectChildren(
         int $categoryUid,

@@ -169,3 +169,20 @@ None.
 ### Verification
 
 PHPStan level 5: 37 errors before, 1 after (the known issue). `php -l` clean, extension scanner unchanged. In the PKF portal, 59 frontend pages and 6 GraphQL queries render identically before and after.
+
+## 2026-11-27 — `CategoriesRepository::findAllChildren()`: empty level returns an empty array
+
+The known issue from the previous entry. `findAllChildren()` with `getChildrenOnLevel` returned `$this->childCategoryUids[$level]`, which only exists if categories were found on that level. For a level without categories, PHP warned about the undefined key and returned `null`, which the native `array` return type turned into a `TypeError`. It is reachable with the extension's own TypoScript defaults (`getChildrenOnLevel = 2` in `academy.typoscript` and `academy_list.typoscript`) whenever a facet parent category has no grandchildren.
+
+### Changes made
+
+- A level without categories now returns `[]` (`?? []`), as AGATE's `CategoryTreeService`, written to give the same results, already does.
+- `$childCategoryUids` is documented as `array<int, list<int>>` and `collectChildren()` as `@phpstan-impure`, so PHPStan knows the property is filled by that method.
+
+### Required changes in consuming projects
+
+None. Facet groups whose configured level has no categories are now empty instead of failing the request.
+
+### Verification
+
+`php -l` clean; PHPStan level 5 reports no errors. The old and the new method were run on the same category tree with `collectChildren()` replaced by a walk over a fixture array: identical results for all levels that have categories, the same results as AGATE's `CategoryTreeServiceTest` expects for that tree, and `[]` instead of a `TypeError` for the two empty levels.
