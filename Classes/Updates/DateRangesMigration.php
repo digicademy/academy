@@ -14,11 +14,13 @@ use TYPO3\CMS\Install\Updates\DatabaseUpdatedPrerequisite;
 use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
 
 /**
- * Copies the date ranges of academy records from EXT:chf_time's table
- * "tx_chftime_domain_model_dateranges" into "tx_academy_domain_model_dateranges".
+ * Copies date ranges from EXT:chf_time's table "tx_chftime_domain_model_dateranges"
+ * into "tx_academy_domain_model_dateranges".
  *
- * Only rows whose "tablename" is an academy table are copied; date ranges of other
- * extensions stay where they are. Rows keep their uid, so the parent records' "date_range"
+ * Only rows whose "tablename" is a parent table of the new table are copied: a table with
+ * an inline TCA column whose "foreign_table" is "tx_academy_domain_model_dateranges". These are the
+ * academy tables, and the tables of other extensions once their TCA points to the new
+ * table. Date ranges of all other tables stay where they are. Rows keep their uid, so the parent records' "date_range"
  * counters, the "l10n_parent" links of translations and workspace versions stay valid
  * without further changes. Deleted rows are copied as well, so that restoring a parent
  * record from the recycler restores its date range too.
@@ -37,7 +39,6 @@ final class DateRangesMigration implements UpgradeWizardInterface, ChattyInterfa
 {
     private const SOURCE_TABLE = 'tx_chftime_domain_model_dateranges';
     private const TARGET_TABLE = 'tx_academy_domain_model_dateranges';
-    private const PARENT_TABLE_PREFIX = 'tx_academy_domain_model_';
 
     private OutputInterface $output;
 
@@ -49,8 +50,8 @@ final class DateRangesMigration implements UpgradeWizardInterface, ChattyInterfa
     public function getDescription(): string
     {
         return 'EXT:academy now stores date ranges in its own table "' . self::TARGET_TABLE . '".'
-            . ' Copies the date ranges of academy records (label, start and end date, translations)'
-            . ' from "' . self::SOURCE_TABLE . '", keeping their uids. The source table is not changed.';
+            . ' Copies the date ranges (label, start and end date, translations) of all tables whose TCA'
+            . ' points to it from "' . self::SOURCE_TABLE . '", keeping their uids. The source table is not changed.';
     }
 
     public function getPrerequisites(): array
@@ -108,7 +109,7 @@ final class DateRangesMigration implements UpgradeWizardInterface, ChattyInterfa
     }
 
     /**
-     * Source rows of academy records that have not been copied yet, reduced to the columns
+     * Source rows of parent tables (see getParentTables()) that have not been copied yet, reduced to the columns
      * both tables have. A row counts as copied if the target table holds the same uid for
      * the same parent record.
      *
@@ -116,18 +117,20 @@ final class DateRangesMigration implements UpgradeWizardInterface, ChattyInterfa
      */
     private function getRowsToCopy(): array
     {
+        $parentTables = $this->getParentTables();
+        if ($parentTables === []) {
+            return [];
+        }
+
         $queryBuilder = $this->getConnectionPool()->getQueryBuilderForTable(self::SOURCE_TABLE);
         $queryBuilder->getRestrictions()->removeAll();
         $sourceRows = $queryBuilder
             ->select(...$this->getCommonColumns())
             ->from(self::SOURCE_TABLE)
             ->where(
-                $queryBuilder->expr()->like(
+                $queryBuilder->expr()->in(
                     'tablename',
-                    $queryBuilder->createNamedParameter(
-                        $queryBuilder->escapeLikeWildcards(self::PARENT_TABLE_PREFIX) . '%',
-                        Connection::PARAM_STR
-                    )
+                    $queryBuilder->createNamedParameter($parentTables, Connection::PARAM_STR_ARRAY)
                 )
             )
             ->orderBy('uid')
@@ -180,6 +183,29 @@ final class DateRangesMigration implements UpgradeWizardInterface, ChattyInterfa
             $parents[(int)$row['uid']] = self::parentKey($row);
         }
         return $parents;
+    }
+
+    /**
+     * Tables with an inline TCA column whose "foreign_table" is the target table, i.e. the
+     * tables whose date ranges are stored there. Other relations to the target table, such as
+     * its own "l10n_parent", don't make a table a parent.
+     *
+     * @return list<string>
+     */
+    private function getParentTables(): array
+    {
+        $tables = [];
+        foreach ($GLOBALS['TCA'] ?? [] as $table => $tableConfiguration) {
+            foreach ($tableConfiguration['columns'] ?? [] as $columnConfiguration) {
+                if (($columnConfiguration['config']['type'] ?? null) === 'inline'
+                    && ($columnConfiguration['config']['foreign_table'] ?? null) === self::TARGET_TABLE
+                ) {
+                    $tables[] = (string)$table;
+                    break;
+                }
+            }
+        }
+        return $tables;
     }
 
     /**

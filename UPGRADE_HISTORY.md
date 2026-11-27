@@ -113,3 +113,21 @@ None. A project that points `plugin.tx_news` view paths at `EXT:academy/Resource
 ### Required changes in consuming projects
 
 None. Projects that keep the exclusions in the `settings` block of `config.yaml` and have no `settings.yaml` behave as before. Projects that have a `settings.yaml` must have the exclusions there; TYPO3 already ignored the `config.yaml` block for everything else.
+
+## 2026-11-27 — Date range wizard: also copies date ranges of other extensions' tables
+
+Found while upgrading the PKF portal (kleinefaecher.de), where about 19,800 of the 21,100 date ranges in `tx_chftime_domain_model_dateranges` belong to the tables `tx_dmdb_domain_model_position` and `tx_dmdb_domain_model_professorship` of a site extension. The wizard `academyDateRangesMigration` only copied rows whose `tablename` starts with `tx_academy_domain_model_`, so these would have stayed behind once the site extension pointed its TCA to the new table.
+
+### Changes made
+
+- The wizard copies the rows of every parent table of `tx_academy_domain_model_dateranges`: a table with an inline TCA column whose `foreign_table` is the new table. These are the eight academy tables as before, and the tables of other extensions once their TCA points to the new table. Other relations to the new table, such as its own `l10n_parent`, don't make a table a parent. Rows of all other tables are still left in the source table.
+- Everything else is unchanged: uids are kept, deleted rows are copied, only common columns are copied, rows already copied are skipped, and a uid taken by a different record stops the wizard without copying anything.
+
+### Required changes in consuming projects
+
+- None for projects whose date ranges all belong to academy tables (ADW Mainz website, NFDI4Culture portal, WissKomm): the wizard copies the same rows as before.
+- Projects with date ranges of their own tables must point those tables' inline columns to `tx_academy_domain_model_dateranges` before running the wizard, otherwise their rows are not copied. If the wizard has already run, it can be run again after the change and copies only the missing rows.
+
+### Verification
+
+`php -l` clean; PHPStan level 5 reports no error in the wizard, before and after. Against the PKF development database (fresh import from 12.4 production), the parent tables found from the TCA are the eight academy tables plus the two dmdb tables. The rows they cover are 21,122 of 21,126: 3 persons, 1,312 projects, 7,084 positions, 12,723 professorships, deleted rows included. The other 4 have no `tablename`. The wizard itself has not been run yet.
