@@ -38,11 +38,33 @@ class AcademyDataHandler extends DataHandler
         /** @var RelationHandler $dbAnalysis */
         $dbAnalysis = $this->createRelationHandlerInstance();
         $dbAnalysis->start($value, $conf['foreign_table'], '', $uid, $table, $conf);
+        $isLocalization = $language > 0 && BackendUtility::isTableLocalizable($table) && $language != $row[$GLOBALS['TCA'][$table]['ctrl']['languageField']];
+        // RelationHandler doesn't filter children by language, so a default language parent also gets translated
+        // children that still point to it, e.g. relations translated from the other side (person, unit, ...) before
+        // this parent had a translation; localizing such a translation again would duplicate it. A translation used
+        // as source of another translation has translated children on purpose, so it isn't affected.
+        $isDefaultLanguageParent = (int)$row[$GLOBALS['TCA'][$table]['ctrl']['languageField']] === 0;
+        $childTranslations = $isLocalization && $isDefaultLanguageParent
+            ? $this->getChildTranslations($dbAnalysis->itemArray)
+            : [];
+        $childIds = array_map('intval', array_column($dbAnalysis->itemArray, 'id'));
         // Walk through the items, copy them and remember the new id:
         foreach ($dbAnalysis->itemArray as $k => $v) {
             $newId = null;
             // If language is set and differs from original record, this isn't a copy action but a localization of our parent/ancestor:
-            if ($language > 0 && BackendUtility::isTableLocalizable($table) && $language != $row[$GLOBALS['TCA'][$table]['ctrl']['languageField']]) {
+            if ($isLocalization) {
+
+                // a child that is a translation itself is only kept if it is in the target language and its default
+                // language record isn't a child as well (that one is localized below and already resolves to it)
+                if (isset($childTranslations[$v['table']][(int)$v['id']])) {
+                    $childTranslation = $childTranslations[$v['table']][(int)$v['id']];
+                    if ($childTranslation['language'] != $language || in_array($childTranslation['parent'], $childIds, true)) {
+                        unset($dbAnalysis->itemArray[$k]);
+                        continue;
+                    }
+                    $dbAnalysis->itemArray[$k]['id'] = (int)$v['id'];
+                    continue;
+                }
 
                 // Children should be localized when the parent gets localized the first time, just do it:
                 // $newId = $this->localize($v['table'], $v['id'], $language);
@@ -122,6 +144,33 @@ class AcademyDataHandler extends DataHandler
         $this->registerDBList[$table][$uid][$field] = $value;
 
         return $value;
+    }
+
+    /**
+     * Returns the children that are translations, keyed by table and uid, with their language and default language uid.
+     *
+     * @param array $itemArray
+     * @return array<string, array<int, array{language: int, parent: int}>>
+     */
+    protected function getChildTranslations(array $itemArray): array
+    {
+        $childTranslations = [];
+        foreach ($itemArray as $item) {
+            if (!BackendUtility::isTableLocalizable($item['table'])) {
+                continue;
+            }
+            $languageField = $GLOBALS['TCA'][$item['table']]['ctrl']['languageField'];
+            $translationParentField = $GLOBALS['TCA'][$item['table']]['ctrl']['transOrigPointerField'];
+            $child = BackendUtility::getRecord($item['table'], $item['id'], $languageField . ',' . $translationParentField);
+            if (!empty($child[$languageField]) && (int)$child[$languageField] > 0) {
+                $childTranslations[$item['table']][(int)$item['id']] = [
+                    'language' => (int)$child[$languageField],
+                    'parent' => (int)$child[$translationParentField],
+                ];
+            }
+        }
+
+        return $childTranslations;
     }
 
 }
