@@ -33,3 +33,10 @@ ExtensionManagementUtility::addPiFlexFormValue('*', 'FILE:EXT:academy/Configurat
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin('Academy', 'Show', 'Academy: Show entity');
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin('Academy', 'Search', 'Academy: Search entities');
+
+// As content elements (CType, see configurePlugin() in ext_localconf.php),
+// the plugins no longer inherit the fields of the core's "list" type: add the
+// record storage page (pages, recursive) here. This has to come after
+// registerPlugin(), which creates the types - addToAllTCAtypes() only changes
+// types that already exist.
+\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes('tt_content', '--div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:plugin,pages;LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:pages.ALT.list_formlabel,recursive,', 'academy_list,academy_show', 'after:subheader');
