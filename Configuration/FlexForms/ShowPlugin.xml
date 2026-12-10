@@ -2,75 +2,62 @@
 	<sheets>
 		<sDEF>
 			<ROOT>
-				<TCEforms>
-					<sheetTitle>LLL:EXT:academy/Resources/Private/Language/locallang_db.xlf:plugin.sheet.general</sheetTitle>
-				</TCEforms>
+				<sheetTitle>LLL:EXT:academy/Resources/Private/Language/locallang_db.xlf:plugin.sheet.general</sheetTitle>
 				<type>array</type>
 				<el>
 
 					<settings.entityType>
-						<TCEforms>
-							<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType</label>
-                            <onChange>reload</onChange>
-                            <config>
-								<type>select</type>
-								<renderType>selectSingle</renderType>
-								<items>
-									<numIndex index="10">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.persons</numIndex>
-										<numIndex index="1">Persons</numIndex>
-									</numIndex>
-									<numIndex index="20">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.projects</numIndex>
-										<numIndex index="1">Projects</numIndex>
-									</numIndex>
-									<numIndex index="30">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.units</numIndex>
-										<numIndex index="1">Units</numIndex>
-									</numIndex>
-									<numIndex index="60">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.media</numIndex>
-										<numIndex index="1">Media</numIndex>
-									</numIndex>
-									<numIndex index="70">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.products</numIndex>
-										<numIndex index="1">Products</numIndex>
-									</numIndex>
-									<numIndex index="80">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.services</numIndex>
-										<numIndex index="1">Services</numIndex>
-									</numIndex>
-									<numIndex index="90">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.publications</numIndex>
-										<numIndex index="1">Publications</numIndex>
-									</numIndex>
-									<numIndex index="999">
-										<numIndex index="0">LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.hcards</numIndex>
-										<numIndex index="1">Hcards</numIndex>
-									</numIndex>
-								</items>
-							</config>
-						</TCEforms>
+						<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType</label>
+                        <onChange>reload</onChange>
+                        <config>
+							<type>select</type>
+							<renderType>selectSingle</renderType>
+							<items>
+								<numIndex index="10">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.persons</label>
+									<value>Persons</value>
+								</numIndex>
+								<numIndex index="20">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.projects</label>
+									<value>Projects</value>
+								</numIndex>
+								<numIndex index="30">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.units</label>
+									<value>Units</value>
+								</numIndex>
+								<numIndex index="60">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.media</label>
+									<value>Media</value>
+								</numIndex>
+								<numIndex index="70">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.products</label>
+									<value>Products</value>
+								</numIndex>
+								<numIndex index="80">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.services</label>
+									<value>Services</value>
+								</numIndex>
+								<numIndex index="90">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.publications</label>
+									<value>Publications</value>
+								</numIndex>
+								<numIndex index="999">
+									<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xml:plugin.entityType.hcards</label>
+									<value>Hcards</value>
+								</numIndex>
+							</items>
+						</config>
 					</settings.entityType>
 
 					<settings.filters.selectedEntities>
-						<TCEforms>
-							<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xlf:plugin.filters.selectedEntities</label>
-							<config>
-								<type>group</type>
-								<internal_type>db</internal_type>
-								<allowed>tx_academy_domain_model_persons,tx_academy_domain_model_projects,tx_academy_domain_model_units,tx_academy_domain_model_media,tx_academy_domain_model_products,tx_academy_domain_model_services,tx_academy_domain_model_publications,tx_academy_domain_model_hcards</allowed>
-								<size>10</size>
-								<maxitems>9999</maxitems>
-								<minitems>0</minitems>
-								<show_thumbs>1</show_thumbs>
-								<wizards>
-									<suggest>
-										<type>suggest</type>
-									</suggest>
-								</wizards>
-							</config>
-						</TCEforms>
+						<label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xlf:plugin.filters.selectedEntities</label>
+						<config>
+							<type>group</type>
+							<allowed>tx_academy_domain_model_persons,tx_academy_domain_model_projects,tx_academy_domain_model_units,tx_academy_domain_model_media,tx_academy_domain_model_products,tx_academy_domain_model_services,tx_academy_domain_model_publications,tx_academy_domain_model_hcards</allowed>
+							<size>10</size>
+							<maxitems>9999</maxitems>
+							<minitems>0</minitems>
+						</config>
 					</settings.filters.selectedEntities>
                     <settings.template.layout>
                         <label>LLL:EXT:academy/Resources/Private/Language/locallang_db.xlf:plugin.template.showTemplateLayout</label>
